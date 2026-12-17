@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth";
 import LoginPage from "@/features/auth/LoginPage";
 import CashFlowPage from "@/features/cash-flow/CashFlowPage";
 import FeesPage from "@/features/catalog/FeesPage";
+import ChargeMonthsPage from "@/features/mensalidades/ChargeMonthsPage";
 import FeeSchedulePage from "@/features/fee-schedule/FeeSchedulePage";
 import MovementTypesPage from "@/features/catalog/MovementTypesPage";
 import DashboardPage from "@/features/dashboard/DashboardPage";
@@ -75,6 +76,7 @@ export function AppRouter() {
               />
               <Route path="fluxo" element={<CashFlowPage />} />
               <Route path="mensalidades" element={<MensalidadesPage />} />
+              <Route path="meses-cobranca" element={<ChargeMonthsPage />} />
               <Route path="cobranca-whatsapp" element={<WhatsAppChargePage />} />
               <Route path="comprovantes" element={<ComprovantesPage />} />
               <Route path="repasse-clube" element={<ClubRemittancePage />} />

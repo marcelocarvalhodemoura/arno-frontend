@@ -4407,6 +4407,46 @@ form.is-attempted
   }
 }
 
+/* Meses de cobrança: um cartão por mês do ano. */
+.charge-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.charge-month {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.charge-month.is-off {
+  background: transparent;
+  box-shadow: none;
+  border-style: dashed;
+}
+
+.charge-month header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.charge-month .badge {
+  white-space: nowrap;
+}
+
+.charge-month h3,
+.charge-month p {
+  margin: 0;
+}
+
+.charge-month .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
 /* Categoria da composição da mensalidade (lançamento e grade de mensalidades). */
 .fee-category {
   display: inline-flex;

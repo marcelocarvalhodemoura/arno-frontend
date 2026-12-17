@@ -1,6 +1,7 @@
 import {
   FaAddressBook,
   FaBalanceScale,
+  FaCalendarAlt,
   FaCalendarCheck,
   FaChartBar,
   FaChartLine,
@@ -71,6 +72,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: FaCalendarCheck,
     items: [
       { to: "/mensalidades", label: "Mensalidade", icon: FaCalendarCheck, roles: ["admin", "tesoureiro"] },
+      { to: "/meses-cobranca", label: "Meses de cobrança", icon: FaCalendarAlt, roles: ["admin", "tesoureiro"] },
       { to: "/cobranca-whatsapp", label: "Cobrança no WhatsApp", icon: FaWhatsapp, roles: ["admin", "tesoureiro"] },
       {
         to: "/comprovantes",

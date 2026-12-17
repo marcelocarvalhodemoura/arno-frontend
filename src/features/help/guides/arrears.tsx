@@ -29,8 +29,9 @@ export const arrearsGuide: PageGuideContent = {
           </p>
           <ul>
             <li>
-              <strong>Embutido na mensalidade</strong> — a parcela entra no valor da mensalidade (mar–nov). Na grade, a
-              célula já mostra mensalidade + parcela. Ao baixar a mensalidade, a parcela do acordo também é paga.
+              <strong>Embutido na mensalidade</strong> — a parcela entra no valor da mensalidade, nos meses cobrados. Na
+              grade, a célula já mostra mensalidade + parcela. Ao baixar a mensalidade, a parcela do acordo também é
+              paga.
             </li>
             <li>
               <strong>Lançamento à parte</strong> — gera cobrança separada no fluxo (tipo Acordo / dívida). Mensalidade

@@ -520,7 +520,7 @@ export default function ArrearsPage() {
               </label>
               <p className="muted wide">
                 {form.chargeMode === "embed"
-                  ? "A parcela entra no valor da mensalidade (mar–nov). Ao baixar a mensalidade, a parcela do acordo é dada como paga. Também é possível registrar pagamento avulso."
+                  ? "A parcela entra no valor da mensalidade, nos meses cobrados. Ao baixar a mensalidade, a parcela do acordo é dada como paga. Também é possível registrar pagamento avulso."
                   : "Gera lançamentos no fluxo (tipo Acordo / dívida diluída). Use “Gerar parcelas vencidas” para o retroativo ou registre pagamento avulso."}
               </p>
               <div className="form-actions wide">

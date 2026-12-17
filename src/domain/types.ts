@@ -458,6 +458,46 @@ export interface MensalidadeRow {
   cells: MensalidadeCell[];
 }
 
+/** Mês do calendário de cobrança (tela Meses de cobrança). */
+export interface ChargeMonthInfo {
+  month: number;
+  yearMonth: string;
+  enabled: boolean;
+  /** Cobrado por padrão (março a novembro). */
+  byDefault: boolean;
+  /** false: mês extra que já passou, não dá mais para habilitar. */
+  canChange: boolean;
+  reason: string;
+  changedAt: string | null;
+  paidCount: number;
+  paidAmount: number;
+  openCount: number;
+  openAmount: number;
+}
+
+export interface ChargeCalendar {
+  year: number;
+  /** false: as cobranças do ano ainda não foram geradas. */
+  generated: boolean;
+  months: ChargeMonthInfo[];
+}
+
+/** Efeito de habilitar ou desabilitar um mês (prévia e resultado têm o mesmo formato). */
+export interface ChargeMonthChange {
+  yearMonth: string;
+  enabled: boolean;
+  generated: boolean;
+  createdCount: number;
+  createdAmount: number;
+  /** As cobranças novas já nascem vencidas, com o valor de atraso. */
+  createdOverdue: boolean;
+  trashedCount: number;
+  trashedAmount: number;
+  movedInstallments: number;
+  paidCount: number;
+  paidAmount: number;
+}
+
 export interface MensalidadeReport {
   year: number;
   dueDay: number;
