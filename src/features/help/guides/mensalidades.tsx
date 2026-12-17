@@ -4,7 +4,7 @@ export const mensalidadesGuide: PageGuideContent = {
   id: "mensalidades",
   title: "Como usar as mensalidades",
   intro:
-    "Grade do ano escoteiro (março a novembro): cobrança, taxa do clube, baixa pontual ou com atraso, adiantamento, família, parcela de dívida embutida, recibos e atalho para o caixa.",
+    "Grade do ano escoteiro (por padrão, março a novembro): cobrança, taxa do clube, baixa pontual ou com atraso, adiantamento, família, parcela de dívida embutida, recibos e atalho para o caixa.",
   steps: [
     {
       id: "read-grid",
@@ -43,7 +43,11 @@ export const mensalidadesGuide: PageGuideContent = {
           </p>
           <p>
             Quando o ano estiver confirmado, clique em <strong>Gerar cobranças</strong> e confirme. As mensalidades
-            pendentes (março a novembro) dos associados ativos passam a aparecer no Fluxo de caixa e nas cobranças.
+            pendentes dos associados ativos passam a aparecer no Fluxo de caixa e nas cobranças.
+          </p>
+          <p>
+            Por padrão são cobrados os meses de <strong>março a novembro</strong>. Para cobrar em dezembro, janeiro ou
+            fevereiro, ou suspender um mês, use <strong>Meses de cobrança</strong>.
           </p>
         </>
       ),

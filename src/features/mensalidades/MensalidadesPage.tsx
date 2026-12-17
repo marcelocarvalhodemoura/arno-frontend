@@ -15,6 +15,7 @@ import {
 } from "@/domain";
 import PageHeader from "@/shared/ui/PageHeader";
 import FeeCategoryBadge from "@/features/fee-schedule/FeeCategoryBadge";
+import { monthsLabel } from "./charge-months";
 import MensalidadeFormulaTable, { formulaText } from "./MensalidadeFormula";
 import PaidAllocation from "@/features/allocations/PaidAllocation";
 import StatCard, { Badge } from "@/shared/ui/StatCard";
@@ -47,8 +48,8 @@ import { AnimatedRow, AnimatedTableBody } from "@/shared/ui/AnimatedTable";
 import { api } from "@/core/http";
 import { useToast } from "@/shared/feedback/toast";
 
-const SHORT_MONTHS = ["Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov"];
-const SCOUT_MONTHS = [3, 4, 5, 6, 7, 8, 9, 10, 11];
+/** Só até a grade carregar: os meses cobrados vêm da API (tela Meses de cobrança). */
+const DEFAULT_MONTHS = [3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 /** Valor da taxa do clube (+ diluição) no mês, conforme a composição. */
 function clubFeeHint(branch: string, dueDate: string | null) {
@@ -83,10 +84,10 @@ export default function Mensalidades() {
   const today = todayISO();
   const currentMonth = Number(today.slice(5, 7));
   const currentYear = Number(today.slice(0, 4));
-  const chargeMonth = SCOUT_MONTHS.includes(month) ? month : SCOUT_MONTHS.includes(currentMonth) ? currentMonth : 3;
 
   const rows = list.data?.rows ?? [];
-  const months = list.data?.months ?? SCOUT_MONTHS;
+  const months = list.data?.months ?? DEFAULT_MONTHS;
+  const chargeMonth = months.includes(month) ? month : months.includes(currentMonth) ? currentMonth : (months[0] ?? 3);
   const dueDay = list.data?.dueDay ?? 10;
 
   useEffect(() => {
@@ -395,6 +396,9 @@ export default function Mensalidades() {
           actions={
             <div className="page-head__actions">
               <PageGuide guide={mensalidadesGuide} />
+              <button className="btn btn-outline" type="button" onClick={() => navigate("/meses-cobranca")}>
+                Meses de cobrança
+              </button>
             </div>
           }
         />
@@ -406,7 +410,7 @@ export default function Mensalidades() {
             <h3>As cobranças de {year} ainda não foram geradas</h3>
             <p className="muted">
               Olhar a grade não cria nada. Gere quando o ano estiver confirmado: serão{" "}
-              <strong>{list.data.toGenerate ?? 0} mensalidades</strong> pendentes (março a novembro) dos associados
+              <strong>{list.data.toGenerate ?? 0} mensalidades</strong> pendentes ({monthsLabel(months)}) dos associados
               ativos, que passam a aparecer no Fluxo de caixa e nas cobranças.
             </p>
             {confirmGenerate ? (
@@ -447,10 +451,13 @@ export default function Mensalidades() {
       <PageHeader
         kicker="Mensalidades"
         title={`Ano escoteiro ${year}`}
-        subtitle={`Março a novembro. Valores conforme a Composição da mensalidade. Vencimento todo dia ${dueDay}.`}
+        subtitle={`Cobrança: ${monthsLabel(months)}. Valores conforme a Composição da mensalidade. Vencimento todo dia ${dueDay}.`}
         actions={
           <div className="page-head__actions">
             <PageGuide guide={mensalidadesGuide} />
+            <button className="btn btn-outline" type="button" onClick={() => navigate("/meses-cobranca")}>
+              Meses de cobrança
+            </button>
             <button className="btn btn-outline" type="button" disabled={busy} onClick={() => void setClubFeeBulk(true)}>
               Incluir clube · {MONTHS[chargeMonth - 1]}
             </button>
@@ -568,7 +575,7 @@ export default function Mensalidades() {
                         className={`fees-grid__month${year === currentYear && month === currentMonth ? " is-current" : ""}`}
                       >
                         <button type="button" className="fees-grid__month-btn" onClick={() => openMonth(month)}>
-                          {SHORT_MONTHS[month - 3]}
+                          {MONTHS[month - 1].slice(0, 3)}
                           <small>{MONTHS[month - 1]}</small>
                         </button>
                       </th>

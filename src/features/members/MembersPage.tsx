@@ -33,6 +33,7 @@ import SearchableSelect from "@/shared/ui/SearchableSelect";
 import { AnimatePresence } from "framer-motion";
 import { FaIdCard, FaPen, FaTrashAlt, FaUserCheck, FaUserSlash, FaWallet } from "react-icons/fa";
 import MemberProfileModal from "@/features/members/MemberProfileModal";
+import MemberStatusModal from "@/features/members/MemberStatusModal";
 import { api } from "@/core/http";
 import { useToast } from "@/shared/feedback/toast";
 import { brl, formatDate, holderKindLabel, roleLabel, yesNo } from "@/shared/lib/format";
@@ -145,10 +146,6 @@ export default function Members() {
   const [ltcFilter, setLtcFilter] = useState<"yes" | "no" | "">("");
   const [accountsOf, setAccountsOf] = useState<MemberView | null>(null);
   const [statusOf, setStatusOf] = useState<MemberView | null>(null);
-  const [statusReason, setStatusReason] = useState("");
-  const [statusError, setStatusError] = useState<string | null>(null);
-  const [savingStatus, setSavingStatus] = useState(false);
-  const [attemptedStatus, setAttemptedStatus] = useState(false);
   const [editingAccount, setEditingAccount] = useState<MemberView["accounts"][number] | null>(null);
   const [accountForm, setAccountForm] = useState(emptyAccount);
   const [accountQuery, setAccountQuery] = useState("");
@@ -345,43 +342,10 @@ export default function Members() {
     }
   }
 
-  function openStatus(member: MemberView) {
-    setStatusOf(member);
-    setStatusReason("");
-    setStatusError(null);
-    setAttemptedStatus(false);
-  }
-
-  function closeStatus() {
-    if (savingStatus) return;
+  async function statusChanged(memberId: string) {
     setStatusOf(null);
-  }
-
-  async function saveStatus(e: FormEvent<HTMLFormElement>) {
-    if (!submitAttempt(e, setAttemptedStatus)) return;
-    if (!statusOf) return;
-    const member = statusOf;
-    const nextStatus = member.status === "active" ? "inactive" : "active";
-    setSavingStatus(true);
-    setStatusError(null);
-    try {
-      await api(`/members/${member.id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: nextStatus, reason: statusReason.trim() }),
-      });
-      setStatusOf(null);
-      await list.reload();
-      flash(member.id);
-      toast.success(
-        nextStatus === "inactive"
-          ? "Associado inativado. Mensalidades dos meses seguintes foram canceladas."
-          : "Associado reativado. Os meses em que esteve fora não serão cobrados.",
-      );
-    } catch (err) {
-      setStatusError(err instanceof Error ? err.message : "Não foi possível alterar a situação do associado");
-    } finally {
-      setSavingStatus(false);
-    }
+    await list.reload();
+    flash(memberId);
   }
 
   async function saveAccount(e: FormEvent<HTMLFormElement>) {
@@ -638,7 +602,7 @@ export default function Members() {
                         <IconButton
                           label={m.status === "active" ? "Desativar associado" : "Reativar associado"}
                           tone={m.status === "active" ? "danger" : "success"}
-                          onClick={() => openStatus(m)}
+                          onClick={() => setStatusOf(m)}
                         >
                           {m.status === "active" ? <FaUserSlash /> : <FaUserCheck />}
                         </IconButton>
@@ -664,43 +628,12 @@ export default function Members() {
 
       <AnimatePresence>
         {statusOf ? (
-          <Modal
+          <MemberStatusModal
             key="member-status"
-            title={`${statusOf.status === "active" ? "Inativar" : "Reativar"} · ${statusOf.name}`}
-            onClose={closeStatus}
-          >
-            <form onSubmit={saveStatus} className={formClass("form-grid", attemptedStatus)} noValidate>
-              {statusError ? <div className="error wide">{statusError}</div> : null}
-              <p className="wide">
-                {statusOf.status === "active"
-                  ? "As mensalidades pendentes a partir do próximo mês serão canceladas. O mês atual e os anteriores continuam devidos. O histórico do associado é mantido."
-                  : "O associado volta a receber cobranças a partir deste mês. Os meses em que esteve fora do grupo não serão cobrados."}
-              </p>
-              <label className="field wide">
-                <span>Justificativa</span>
-                <textarea
-                  required
-                  minLength={3}
-                  autoFocus
-                  placeholder={
-                    statusOf.status === "active"
-                      ? "Ex.: desligamento pedido por e-mail em 10/11; ou confirmado pelo chefe de seção"
-                      : "Ex.: retorno combinado com o responsável"
-                  }
-                  value={statusReason}
-                  onChange={(e) => setStatusReason(e.target.value)}
-                />
-              </label>
-              <div className="modal-actions wide">
-                <button className="btn btn-ghost" type="button" onClick={closeStatus} disabled={savingStatus}>
-                  Cancelar
-                </button>
-                <SubmitButton busy={savingStatus} busyLabel="Salvando…">
-                  {statusOf.status === "active" ? "Inativar associado" : "Reativar associado"}
-                </SubmitButton>
-              </div>
-            </form>
-          </Modal>
+            member={statusOf}
+            onClose={() => setStatusOf(null)}
+            onDone={statusChanged}
+          />
         ) : null}
         {open ? (
           <Modal key="member-form" title={editing ? "Alterar associado" : "Novo associado"} onClose={closeForm}>
@@ -1209,7 +1142,13 @@ export default function Members() {
           </Modal>
         ) : null}
       </AnimatePresence>
-      {profileOf ? <MemberProfileModal memberId={profileOf} onClose={() => setProfileOf(null)} /> : null}
+      {profileOf ? (
+        <MemberProfileModal
+          memberId={profileOf}
+          onClose={() => setProfileOf(null)}
+          onChanged={() => void list.reload()}
+        />
+      ) : null}
     </div>
   );
 }
